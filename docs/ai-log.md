@@ -8,3 +8,17 @@
 - 해결: `from fastapi import FastAPI, HTTPException` 추가
 - 개선: jobs를 리스트 → 딕셔너리(id를 키)로 변경, 단건 조회 O(n) → O(1)
 - 배운 것: 500은 서버 터미널 로그부터 확인. 422(타입 검사, 자동)와 404(직접 raise)는 막는 시점이 다름
+
+## 2026-11-24
+- 작업: POST /jobs (공고 등록), Pydantic 입력 모델(JobCreate) 추가
+- AI 활용: Claude에게 구현 방식 설명과 코드 요청, Swagger로 직접 동작 확인
+- 문제 1: `Failed to spawn: fastapi` 에러로 서버 실행 실패
+  - 원인: 터미널이 algorithm 폴더에 있어서 uv가 job-tracker 프로젝트를 찾지 못함
+  - 해결: `cd ~/projects/job-tracker` 후 실행
+- 문제 2: Execute를 여러 번 눌러 같은 공고가 id 4~10으로 7개 중복 등록됨
+  - 배운 것: GET은 여러 번 호출해도 결과가 같지만, POST는 호출할 때마다 새로 생성됨
+- 확인: company를 빼고 요청하면 422 (loc: body.company, type: missing)
+  - Pydantic 모델이 필수 필드를 자동으로 검사함 (어제 422는 path, 오늘은 body)
+- 확인: 서버 재시작 후 등록한 공고가 모두 사라짐
+  - 원인: jobs가 메모리의 파이썬 변수라서 프로세스가 끝나면 데이터도 사라짐
+  - 다음: 3주차에 PostgreSQL로 저장소 교체 예정
