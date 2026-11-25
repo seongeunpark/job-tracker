@@ -16,6 +16,10 @@ class JobCreate(BaseModel):
     position: str
     deadline: str
 
+class JobUpdate(BaseModel):
+    company: str | None = None
+    position: str | None = None
+    deadline: str | None = None
 
 @app.get("/health")
 def health():
@@ -41,3 +45,13 @@ def create_job(job: JobCreate):
     jobs[next_id] = new_job
     next_id += 1
     return new_job
+
+@app.patch("/jobs/{job_id}")
+def update_job(job_id: int, job: JobUpdate):
+    if job_id not in jobs:
+        raise HTTPException(status_code=404, detial="Job not found")
+    update_data = job.model_dump(exclude_unset=True)
+    if None in update_data.values():
+        raise HTTPException(status_code=400, detail="Fields cannot be set to null") 
+    jobs[job_id].update(update_data)
+    return jobs[job_id]
