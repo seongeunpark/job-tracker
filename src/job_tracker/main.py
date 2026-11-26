@@ -46,6 +46,7 @@ def create_job(job: JobCreate):
     next_id += 1
     return new_job
 
+
 @app.patch("/jobs/{job_id}")
 def update_job(job_id: int, job: JobUpdate):
     if job_id not in jobs:
@@ -55,3 +56,10 @@ def update_job(job_id: int, job: JobUpdate):
         raise HTTPException(status_code=400, detail="Fields cannot be set to null") 
     jobs[job_id].update(update_data)
     return jobs[job_id]
+
+
+@app.delete("/jobs/{job_id}", status_code=204)
+def delete_job(job_id: int):
+    if job_id not in jobs:
+        raise HTTPException(status_code=404, detail="Job not found")
+    del jobs[job_id]
