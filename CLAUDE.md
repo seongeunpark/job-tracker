@@ -7,6 +7,8 @@
 - Python 3.12, FastAPI
 - 패키지 관리: uv
 - 실행: uv run fastapi dev src/job_tracker/main.py
+- 테스트: uv run pytest
+- 포맷: uv run ruff format .
 
 ## 폴더 구조
 - src/job_tracker/main.py: 앱 진입점
