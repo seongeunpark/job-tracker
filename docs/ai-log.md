@@ -46,3 +46,16 @@
   - main.py는 앱 생성 + 라우터 연결만 담당
   - 기능은 그대로, 구조만 변경 → Swagger에서 5개 API 동작 재확인
 - 배운 것: 커밋은 파일 개수가 아니라 작업 단위로 나눔
+
+## 2026-11-27
+- 작업: ruff 도입, 첫 테스트 코드(pytest) 작성
+- ruff: `ruff check`(문제 찾기) + `ruff format`(스타일 정리)
+  - VS Code Ruff 확장 + formatOnSave 설정 → 저장할 때 자동 정리
+  - 첫 format으로 main.py, jobs.py 정리됨 (긴 줄 분리, 띄어쓰기)
+- 테스트: tests/test_jobs.py에 6개 (health, 조회, 404, 등록, 422, null 거부 400)
+  - TestClient로 서버 없이 테스트 가능
+  - Swagger에서 손으로 확인하던 것을 코드로 옮김
+- 실험: null 검사 코드를 지우자 test_update_job_null_rejected 실패 (assert 200 == 400)
+  - 테스트가 실수로 지운 검증 로직을 잡아냄
+- 배운 것: 422(Pydantic 형식 검사)와 400(직접 만든 규칙)은 막는 단계가 다름
+  - JobUpdate의 `str | None = None`은 "안 보내도 됨"을 표현하려다 null까지 허용하게 된 것
