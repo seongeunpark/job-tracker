@@ -4,7 +4,12 @@ from pydantic import BaseModel
 router = APIRouter(prefix="/jobs", tags=["jobs"])
 
 jobs = {
-    1: {"id": 1, "company": "A사", "position": "Python 백엔드", "deadline": "2026-12-10"},
+    1: {
+        "id": 1,
+        "company": "A사",
+        "position": "Python 백엔드",
+        "deadline": "2026-12-10",
+    },
     2: {"id": 2, "company": "B사", "position": "서버 개발자", "deadline": "2026-12-15"},
     3: {"id": 3, "company": "C사", "position": "AI 백엔드", "deadline": "2026-12-20"},
 }
