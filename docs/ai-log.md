@@ -59,3 +59,12 @@
   - 테스트가 실수로 지운 검증 로직을 잡아냄
 - 배운 것: 422(Pydantic 형식 검사)와 400(직접 만든 규칙)은 막는 단계가 다름
   - JobUpdate의 `str | None = None`은 "안 보내도 됨"을 표현하려다 null까지 허용하게 된 것
+
+  ## 2026-12-01
+- 작업: psql로 PostgreSQL 접속, jobs 테이블 생성, SQL로 CRUD 실습
+- 대응: INSERT/SELECT/UPDATE/DELETE = POST/GET/PATCH/DELETE
+- 확인: DATE 타입은 '아무거나' 거부, NOT NULL은 company 누락 거부
+- 배운 것: 실패한 INSERT도 SERIAL 번호를 소모함 → id가 1, 3, 5처럼 비는 건 정상
+  - 타입 오류는 줄을 만들기 전에 실패(번호 안 씀), NOT NULL 위반은 줄을 만든 뒤 실패(번호 씀)
+- 확인: docker compose stop → up 후에도 데이터 유지 (볼륨)
+- 문제: OrbStack이 꺼져 있으면 docker 명령 실패 → OrbStack 실행 후 해결
