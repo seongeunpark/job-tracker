@@ -23,7 +23,7 @@
   - 원인: jobs가 메모리의 파이썬 변수라서 프로세스가 끝나면 데이터도 사라짐
   - 다음: 3주차에 PostgreSQL로 저장소 교체 예정
 
-  ## 2026-11-25
+## 2026-11-25
 - 작업: PATCH /jobs/{id} (공고 일부 수정), JobUpdate 모델 추가
 - 핵심: model_dump(exclude_unset=True)로 사용자가 보낸 필드만 수정
   - 옵션이 없으면 안 보낸 필드가 None으로 나와서 기존 값을 덮어씀
@@ -34,7 +34,7 @@
 - 확인: 999 → 404 / {} → 아무것도 안 바뀌고 200
 - 배운 것: null(값 없음)과 ""(빈 문자열)은 다름. 예외 처리가 없는 경우는 코드를 한 줄씩 따라가면 결과를 알 수 있음
 
- ## 2026-11-26
+## 2026-11-26
 - 작업: DELETE /jobs/{id} 추가 → 공고 CRUD 완성
 - 상태 코드: 삭제 성공 시 204 (No Content)
   - 204는 본문이 없어야 해서 return을 쓰지 않음
@@ -60,7 +60,7 @@
 - 배운 것: 422(Pydantic 형식 검사)와 400(직접 만든 규칙)은 막는 단계가 다름
   - JobUpdate의 `str | None = None`은 "안 보내도 됨"을 표현하려다 null까지 허용하게 된 것
 
-  ## 2026-12-01
+## 2026-12-01
 - 작업: psql로 PostgreSQL 접속, jobs 테이블 생성, SQL로 CRUD 실습
 - 대응: INSERT/SELECT/UPDATE/DELETE = POST/GET/PATCH/DELETE
 - 확인: DATE 타입은 '아무거나' 거부, NOT NULL은 company 누락 거부
@@ -68,3 +68,14 @@
   - 타입 오류는 줄을 만들기 전에 실패(번호 안 씀), NOT NULL 위반은 줄을 만든 뒤 실패(번호 씀)
 - 확인: docker compose stop → up 후에도 데이터 유지 (볼륨)
 - 문제: OrbStack이 꺼져 있으면 docker 명령 실패 → OrbStack 실행 후 해결
+
+## 2026-12-02
+- 작업: SQLAlchemy로 FastAPI와 PostgreSQL 연결, 공고 API가 DB를 사용하도록 변경
+- 구조: database.py(연결/세션), models.py(Job 모델), routers/jobs.py(세션으로 CRUD)
+- 대응: jobs[id] → db.get / jobs[...] = → db.add + commit / del → db.delete + commit / next_id → DB의 SERIAL
+- 개선: deadline을 date 타입으로 변경 → 날짜가 아니면 422
+- 문제: sessionmmaker 오타로 ImportError → 에러 메시지의 이름 철자부터 확인
+- 문제: VS Code가 .venv가 아닌 다른 Python을 봐서 빨간 밑줄 → Python: Select Interpreter로 .venv 선택
+- 확인: psql로 넣은 데이터(1, 3, 5)를 API에서 그대로 조회, 서버 재시작 후에도 데이터 유지
+- 발견: pytest가 실제 DB에 D사를 등록함 (id 7) → 테스트가 개발 DB를 오염시킴
+  - 다음: 테스트 전용 DB 분리 예정
