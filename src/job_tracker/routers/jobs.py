@@ -1,67 +1,78 @@
-from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel
+from datetime import date
+
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel, ConfigDict
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from job_tracker.database import get_db
+from job_tracker.models import Job
 
 router = APIRouter(prefix="/jobs", tags=["jobs"])
-
-jobs = {
-    1: {
-        "id": 1,
-        "company": "A사",
-        "position": "Python 백엔드",
-        "deadline": "2026-12-10",
-    },
-    2: {"id": 2, "company": "B사", "position": "서버 개발자", "deadline": "2026-12-15"},
-    3: {"id": 3, "company": "C사", "position": "AI 백엔드", "deadline": "2026-12-20"},
-}
-next_id = 4
 
 
 class JobCreate(BaseModel):
     company: str
     position: str
-    deadline: str
+    deadline: date
 
 
 class JobUpdate(BaseModel):
     company: str | None = None
     position: str | None = None
-    deadline: str | None = None
+    deadline: date | None = None
 
 
-@router.get("")
-def list_jobs():
-    return list(jobs.values())
+class JobResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    company: str
+    position: str
+    deadline: date
 
 
-@router.get("/{job_id}")
-def get_job(job_id: int):
-    if job_id not in jobs:
+@router.get("", response_model=list[JobResponse])
+def list_jobs(db: Session = Depends(get_db)):
+    return db.scalars(select(Job).order_by(Job.id)).all()
+
+
+@router.get("/{job_id}", response_model=JobResponse)
+def get_job(job_id: int, db: Session = Depends(get_db)):
+    job = db.get(Job, job_id)
+    if job is None:
         raise HTTPException(status_code=404, detail="Job not found")
-    return jobs[job_id]
+    return job
 
 
-@router.post("", status_code=201)
-def create_job(job: JobCreate):
-    global next_id
-    new_job = {"id": next_id, **job.model_dump()}
-    jobs[next_id] = new_job
-    next_id += 1
-    return new_job
+@router.post("", response_model=JobResponse, status_code=201)
+def create_job(job_in: JobCreate, db: Session = Depends(get_db)):
+    job = Job(**job_in.model_dump())
+    db.add(job)
+    db.commit()
+    db.refresh(job)
+    return job
 
 
-@router.patch("/{job_id}")
-def update_job(job_id: int, job: JobUpdate):
-    if job_id not in jobs:
+@router.patch("/{job_id}", response_model=JobResponse)
+def update_job(job_id: int, job_in: JobUpdate, db: Session = Depends(get_db)):
+    job = db.get(Job, job_id)
+    if job is None:
         raise HTTPException(status_code=404, detail="Job not found")
-    update_data = job.model_dump(exclude_unset=True)
+    update_data = job_in.model_dump(exclude_unset=True)
     if None in update_data.values():
         raise HTTPException(status_code=400, detail="Fields cannot be set to null")
-    jobs[job_id].update(update_data)
-    return jobs[job_id]
+    for key, value in update_data.items():
+        setattr(job, key, value)
+    db.commit()
+    db.refresh(job)
+    return job
 
 
 @router.delete("/{job_id}", status_code=204)
-def delete_job(job_id: int):
-    if job_id not in jobs:
+def delete_job(job_id: int, db: Session = Depends(get_db)):
+    job = db.get(Job, job_id)
+    if job is None:
         raise HTTPException(status_code=404, detail="Job not found")
-    del jobs[job_id]
+    db.delete(job)
+    db.commit()

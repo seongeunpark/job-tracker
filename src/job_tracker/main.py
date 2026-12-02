@@ -1,6 +1,9 @@
 from fastapi import FastAPI
 
+from job_tracker.database import Base, engine
 from job_tracker.routers import jobs
+
+Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title="Job Tracker")
 app.include_router(jobs.router)
