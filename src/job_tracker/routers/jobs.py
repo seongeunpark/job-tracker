@@ -35,6 +35,7 @@ class JobResponse(BaseModel):
 @router.get("", response_model=list[JobResponse])
 def list_jobs(db: Session = Depends(get_db)):
     return db.scalars(select(Job).order_by(Job.id)).all()
+    # 1. Job 전체를 id 순서로 조회해서 돌려주기
 
 
 @router.get("/{job_id}", response_model=JobResponse)
@@ -43,15 +44,23 @@ def get_job(job_id: int, db: Session = Depends(get_db)):
     if job is None:
         raise HTTPException(status_code=404, detail="Job not found")
     return job
+    # 1. job_id로 공고 하나 꺼내기
+    # 2. 없으면 404
+    # 3. 있으면 돌려주기
 
 
 @router.post("", response_model=JobResponse, status_code=201)
 def create_job(job_in: JobCreate, db: Session = Depends(get_db)):
-    job = Job(**job_in.model_dump())
+    data = job_in.model_dump()
+    job = Job(**data)
     db.add(job)
     db.commit()
     db.refresh(job)
     return job
+    # 1. job_in(Pydantic)으로 Job(DB 모델) 객체 만들기
+    # 2. DB에 추가하고 확정하기
+    # 3. DB가 붙여준 id를 다시 읽어오기
+    # 4. 돌려주기
 
 
 @router.patch("/{job_id}", response_model=JobResponse)
@@ -59,14 +68,19 @@ def update_job(job_id: int, job_in: JobUpdate, db: Session = Depends(get_db)):
     job = db.get(Job, job_id)
     if job is None:
         raise HTTPException(status_code=404, detail="Job not found")
-    update_data = job_in.model_dump(exclude_unset=True)
-    if None in update_data.values():
+    data = job_in.model_dump(exclude_unset=True)
+    if None in data.values():
         raise HTTPException(status_code=400, detail="Fields cannot be set to null")
-    for key, value in update_data.items():
+    for key, value in data.items():
         setattr(job, key, value)
     db.commit()
     db.refresh(job)
     return job
+    # 1. job_id로 공고 꺼내기, 없으면 404
+    # 2. 사용자가 보낸 필드만 딕셔너리로 꺼내기
+    # 3. 그 안에 None이 있으면 400
+    # 4. 보낸 필드들을 공고에 하나씩 반영하기 (반복문)
+    # 5. 확정하고, 다시 읽어오고, 돌려주기
 
 
 @router.delete("/{job_id}", status_code=204)
@@ -76,3 +90,5 @@ def delete_job(job_id: int, db: Session = Depends(get_db)):
         raise HTTPException(status_code=404, detail="Job not found")
     db.delete(job)
     db.commit()
+    # 1. job_id로 공고 꺼내기, 없으면 404
+    # 2. 삭제하고 확정하기
