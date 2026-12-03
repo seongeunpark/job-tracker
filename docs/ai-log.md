@@ -78,4 +78,19 @@
 - 문제: VS Code가 .venv가 아닌 다른 Python을 봐서 빨간 밑줄 → Python: Select Interpreter로 .venv 선택
 - 확인: psql로 넣은 데이터(1, 3, 5)를 API에서 그대로 조회, 서버 재시작 후에도 데이터 유지
 - 발견: pytest가 실제 DB에 D사를 등록함 (id 7) → 테스트가 개발 DB를 오염시킴
-  - 다음: 테스트 전용 DB 분리 예정
+- 다음: 테스트 전용 DB 분리 예정
+
+## 2026-12-03
+- 작업: routers/jobs.py를 빈 뼈대에서 직접 다시 작성 (5개 API)
+- 방식: 함수 이름과 단계 주석만 두고 안쪽을 채움, 막히면 힌트 → 틀린 위치 → 답 순서로 질문
+- 결과: pytest 6개 통과
+- 막힌 곳 (모두 Python 문법)
+  - 조회 결과를 return하지 않음 → 함수가 None을 돌려줌
+  - db.get() 결과를 변수에 담지 않음
+  - Job(data) → Job(**data): 딕셔너리를 펼쳐서 넘겨야 함
+  - db.add()에 딕셔너리를 넣음 → Job 객체를 넣어야 하고, add는 반환값이 없음
+- 잘된 곳: 꺼내기 → 없으면 404 → 처리 → commit 흐름은 매번 맞게 잡음
+  - update_job의 .values() null 검사, .items() 반복문은 스스로 작성
+- 배운 것: db.get은 없으면 None → `is None`으로 확인
+  - .items()는 (키, 값) 쌍을 하나씩 꺼냄 (C++의 for (auto& [k, v] : m))
+- 다음: Python 문법 보강 (Lv.0 문제를 Python으로 다시 풀기)
