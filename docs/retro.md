@@ -22,5 +22,26 @@
   - 상태 코드 구분: 200 / 201 / 204 / 400 / 404 / 422 / 500
   - POST는 누를 때마다 새로 생성됨, id는 재사용하지 않음
   - 커밋은 파일 개수가 아니라 작업 단위로 나눔
-- 느낀 것: (여기에 네 생각)
+- 다음엔: 코드를 받으면 바로 붙이지 말고 먼저 직접 짜보기
 - 다음 주: PostgreSQL 연결 (Docker로 띄우기), SQLAlchemy, ERD
+
+## 3주차 (2026-11-30 ~ 12-04)
+- 한 것:
+  - Docker Compose로 PostgreSQL 실행 (볼륨으로 데이터 유지)
+  - psql로 테이블 생성, SQL로 CRUD 실습
+  - SQLAlchemy로 FastAPI와 DB 연결 (서버 재시작 후에도 데이터 유지)
+  - routers/jobs.py를 빈 뼈대에서 직접 다시 작성
+  - 테스트 전용 DB 분리 (conftest.py, dependency_overrides)
+  - ERD 설계 (jobs, users, applications)
+- 막힌 것:
+  - compose.yaml 오타 (/var → /val은 에러 없이 데이터가 안 남는 버그)
+  - OrbStack 꺼져 있으면 docker 명령 실패
+  - sessionmmaker 오타, VS Code가 .venv를 못 잡음
+  - Python 문법 (return 누락, ** 펼치기, .items())
+- 배운 것:
+  - SERIAL id는 삭제/실패한 INSERT 때문에 비는 게 정상
+  - 타입 오류는 줄을 만들기 전, NOT NULL 위반은 만든 후에 실패
+  - PK = NOT NULL + UNIQUE, 바뀌지 않는 대리키를 씀
+  - 테스트가 개발 DB를 쓰면 데이터가 오염됨 → 테스트 DB 분리
+- 다음엔: Python 문법을 따로 채우기 (Lv.0을 Python으로 다시 풀기)
+- 다음 주: 회원가입/로그인 (비밀번호 해싱, JWT), 브랜치 + Pull Request로 작업
