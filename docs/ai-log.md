@@ -94,3 +94,12 @@
 - 배운 것: db.get은 없으면 None → `is None`으로 확인
   - .items()는 (키, 값) 쌍을 하나씩 꺼냄 (C++의 for (auto& [k, v] : m))
 - 다음: Python 문법 보강 (Lv.0 문제를 Python으로 다시 풀기)
+
+## 2026-12-07
+- 작업: feature/auth 브랜치 생성, pwdlib(argon2) 설치, User 모델 추가
+- 실험: 같은 비밀번호를 해싱해도 결과가 매번 다름 (솔트) / verify는 True, False로 확인
+  - 솔트가 없으면 같은 비밀번호를 쓴 사용자가 드러나고, 레인보우 테이블 공격에 약함
+- User 모델 실수: Base 대신 Job 상속, primary_key 오타, mapped_column 괄호 분리, Mapped 누락
+  - Base는 테이블이 아니라 모든 모델의 공통 부모 (create_all이 보는 명단)
+- 문제: models.py를 저장하지 않아 users 테이블이 안 생김 → 저장 후 서버 재시작으로 생성
+- 확인: \d users에서 email에 UNIQUE 제약 + 인덱스 자동 생성
