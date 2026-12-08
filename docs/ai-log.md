@@ -103,3 +103,15 @@
   - Base는 테이블이 아니라 모든 모델의 공통 부모 (create_all이 보는 명단)
 - 문제: models.py를 저장하지 않아 users 테이블이 안 생김 → 저장 후 서버 재시작으로 생성
 - 확인: \d users에서 email에 UNIQUE 제약 + 인덱스 자동 생성
+
+## 2026-12-08
+- 작업: POST /auth/signup (회원가입), routers/auth.py 분리
+- 흐름: 이메일 중복 확인(409) → 비밀번호 해싱 → User 저장 → id, email만 응답
+- 확인: 201 / 같은 이메일 409 / 이메일 형식 아님 422 (EmailStr) / DB에는 $argon2id$ 해시만 저장
+- 실수: password_hash에 user_in.password(평문)를 넣음 → 에러 없이 평문이 저장되는 보안 버그
+  - 해싱 결과 변수(hashed_password)를 넣도록 수정, psql로 직접 확인
+- 실수: UserCreate.email(클래스) → user_in.email(요청으로 들어온 실제 값)
+- 실수: include_router(auth) → auth.router (모듈 안의 router 객체)
+- 배운 것: FastAPI 매개변수의 타입 표기는 필수 (요청 본문/경로 중 어디서 가져올지 결정)
+  - 매개변수 이름(user_in)은 자유, 필드 이름(password)은 요청 JSON 키라서 API 약속
+- 배운 것: 동시에 같은 이메일로 가입하면 코드 검사를 통과할 수 있음 → DB UNIQUE 제약이 최종 방어
