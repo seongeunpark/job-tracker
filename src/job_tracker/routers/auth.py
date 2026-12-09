@@ -23,6 +23,11 @@ class UserResponse(BaseModel):
     email: EmailStr
 
 
+class UserLogin(BaseModel):
+    email: EmailStr
+    password: str
+
+
 @router.post("/signup", response_model=UserResponse, status_code=201)
 def signup(user_in: UserCreate, db: Session = Depends(get_db)):
     # 1. 같은 이메일로 가입된 사용자가 있는지 찾기
@@ -39,3 +44,19 @@ def signup(user_in: UserCreate, db: Session = Depends(get_db)):
     db.commit()
     db.refresh(user)
     return user
+
+
+@router.post("/login")
+def login(user_in: UserLogin, db: Session = Depends(get_db)):
+    # 1. 이메일로 사용자 찾기
+    user = db.scalar(select(User).where(User.email == user_in.email))
+    # 2. 없으면 401 ("Invalid email or password")
+    if user is None:
+        raise HTTPException(status_code=401, detail="Invalid email or password")
+    # 3. 비밀번호가 맞는지 확인
+    is_valid = password_hasher.verify(user_in.password, user.password_hash)
+    # 4. 틀리면 401 ("Invalid email or password")
+    if not is_valid:
+        raise HTTPException(status_code=401, detail="Invalid email or password")
+    # 5. 맞으면 {"message": "login success"} 돌려주기 (내일 JWT로 바꿀 예정)
+    return {"message": "login success"}
