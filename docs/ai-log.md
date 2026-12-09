@@ -115,3 +115,10 @@
 - 배운 것: FastAPI 매개변수의 타입 표기는 필수 (요청 본문/경로 중 어디서 가져올지 결정)
   - 매개변수 이름(user_in)은 자유, 필드 이름(password)은 요청 JSON 키라서 API 약속
 - 배운 것: 동시에 같은 이메일로 가입하면 코드 검사를 통과할 수 있음 → DB UNIQUE 제약이 최종 방어
+
+## 2026-12-09
+- 작업: POST /auth/login (이메일로 찾기 → verify → 401 / 성공 메시지)
+- 실수: User.password(클래스) → user_in.password, user.password_hash (요청 값 vs DB 값 구분)
+  - hashed_password(회원가입 함수의 변수 이름)와 password_hash(모델 칸 이름) 혼동
+- 배운 것: Python의 not = C++의 !
+- 배운 것: 이메일 없음/비밀번호 틀림을 같은 메시지로 → 사용자 열거 공격 방지
