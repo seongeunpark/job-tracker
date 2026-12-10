@@ -4,6 +4,7 @@ from pydantic import BaseModel, ConfigDict, EmailStr
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from job_tracker.security import create_access_token
 from job_tracker.database import get_db
 from job_tracker.models import User
 
@@ -58,5 +59,6 @@ def login(user_in: UserLogin, db: Session = Depends(get_db)):
     # 4. 틀리면 401 ("Invalid email or password")
     if not is_valid:
         raise HTTPException(status_code=401, detail="Invalid email or password")
-    # 5. 맞으면 {"message": "login success"} 돌려주기 (내일 JWT로 바꿀 예정)
-    return {"message": "login success"}
+    # 5. 맞으면 토큰 만들어서 돌려주기
+    token = create_access_token(user.id)
+    return {"access_token": token, "token_type": "bearer"}
