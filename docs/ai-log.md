@@ -122,3 +122,12 @@
   - hashed_password(회원가입 함수의 변수 이름)와 password_hash(모델 칸 이름) 혼동
 - 배운 것: Python의 not = C++의 !
 - 배운 것: 이메일 없음/비밀번호 틀림을 같은 메시지로 → 사용자 열거 공격 방지
+
+## 2026-12-10
+- 작업: JWT 발급(security.py), 로그인 시 토큰 반환, 공고 등록/수정/삭제에 인증 적용
+- JWT: 헤더.내용.서명 / 내용은 누구나 읽을 수 있고(인코딩), 서명으로 위조만 막음 → 비밀번호 등은 넣지 않음
+- 확인: 토큰 없음 → 401 Not authenticated / 토큰 끝 글자 변조 → 401 Invalid token / 조회(GET)는 토큰 없이 가능
+- 실수: 토큰에 넣을 id를 다시 조회하려 함 → 1번에서 찾은 user.id 사용 (user_in에는 id 없음)
+- 실수: current_user: User.id → User = Depends(get_current_user) (Depends가 없으면 검사 자체를 안 함)
+- 발견: 토큰 없이 필드 누락 요청 → 422가 아니라 401 (Depends로 붙인 인증이 본문 검사보다 먼저 실행)
+- 테스트: auth_headers fixture(가입 → 로그인 → 토큰) 추가, 토큰 없는 등록 401 테스트 추가 → 7개 통과
