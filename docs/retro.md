@@ -45,3 +45,27 @@
   - 테스트가 개발 DB를 쓰면 데이터가 오염됨 → 테스트 DB 분리
 - 다음엔: Python 문법을 따로 채우기 (Lv.0을 Python으로 다시 풀기)
 - 다음 주: 회원가입/로그인 (비밀번호 해싱, JWT), 브랜치 + Pull Request로 작업
+
+## 4주차 (2026-12-07 ~ 12-11)
+- 한 것:
+  - feature/auth 브랜치에서 작업 → PR로 main에 merge (첫 PR)
+  - User 모델 추가 (email UNIQUE, password_hash)
+  - 회원가입 API: 이메일 중복 409, argon2 해싱
+  - 로그인 API: 같은 에러 메시지로 사용자 열거 방지, JWT 발급
+  - 공고 등록/수정/삭제에 인증 적용
+  - 인증 테스트 추가 (7개 통과)
+- 막힌 것:
+  - 클래스와 값 혼동 (User.password, UserCreate.email → user_in.password, user.password_hash)
+  - 변수 이름(hashed_password)과 모델 칸 이름(password_hash) 혼동
+  - Depends 매개변수 문법 (current_user: User = Depends(get_current_user))
+  - 들여쓰기 칸 수, 파일 저장 안 해서 테이블이 안 생김
+- 배운 것:
+  - 해싱 + 솔트: 같은 비밀번호도 결과가 매번 다름, verify로 확인
+  - JWT: 내용은 누구나 읽을 수 있고, 서명으로 위조만 막음
+  - 토큰을 쓰는 이유: 비밀번호 노출 감소, 속도, 만료로 피해 제한
+  - 인증 검사(401)가 본문 형식 검사(422)보다 먼저 실행됨
+  - 브랜치 커밋은 main에 합쳐져야 잔디에 반영됨
+- 다음엔: 
+  - JWT 기술 공부 (세션 vs 토큰, 401 vs 403 노션 정리)
+  - 코드 쓸 때 "이건 클래스(틀)인가, 실제 값인가" 한 번 확인하기
+- 다음 주: 검색·필터·페이지네이션, 지원 상태 관리(applications), 간단한 웹 화면
