@@ -94,3 +94,40 @@
 - 배운 것: db.get은 없으면 None → `is None`으로 확인
   - .items()는 (키, 값) 쌍을 하나씩 꺼냄 (C++의 for (auto& [k, v] : m))
 - 다음: Python 문법 보강 (Lv.0 문제를 Python으로 다시 풀기)
+
+## 2026-12-07
+- 작업: feature/auth 브랜치 생성, pwdlib(argon2) 설치, User 모델 추가
+- 실험: 같은 비밀번호를 해싱해도 결과가 매번 다름 (솔트) / verify는 True, False로 확인
+  - 솔트가 없으면 같은 비밀번호를 쓴 사용자가 드러나고, 레인보우 테이블 공격에 약함
+- User 모델 실수: Base 대신 Job 상속, primary_key 오타, mapped_column 괄호 분리, Mapped 누락
+  - Base는 테이블이 아니라 모든 모델의 공통 부모 (create_all이 보는 명단)
+- 문제: models.py를 저장하지 않아 users 테이블이 안 생김 → 저장 후 서버 재시작으로 생성
+- 확인: \d users에서 email에 UNIQUE 제약 + 인덱스 자동 생성
+
+## 2026-12-08
+- 작업: POST /auth/signup (회원가입), routers/auth.py 분리
+- 흐름: 이메일 중복 확인(409) → 비밀번호 해싱 → User 저장 → id, email만 응답
+- 확인: 201 / 같은 이메일 409 / 이메일 형식 아님 422 (EmailStr) / DB에는 $argon2id$ 해시만 저장
+- 실수: password_hash에 user_in.password(평문)를 넣음 → 에러 없이 평문이 저장되는 보안 버그
+  - 해싱 결과 변수(hashed_password)를 넣도록 수정, psql로 직접 확인
+- 실수: UserCreate.email(클래스) → user_in.email(요청으로 들어온 실제 값)
+- 실수: include_router(auth) → auth.router (모듈 안의 router 객체)
+- 배운 것: FastAPI 매개변수의 타입 표기는 필수 (요청 본문/경로 중 어디서 가져올지 결정)
+  - 매개변수 이름(user_in)은 자유, 필드 이름(password)은 요청 JSON 키라서 API 약속
+- 배운 것: 동시에 같은 이메일로 가입하면 코드 검사를 통과할 수 있음 → DB UNIQUE 제약이 최종 방어
+
+## 2026-12-09
+- 작업: POST /auth/login (이메일로 찾기 → verify → 401 / 성공 메시지)
+- 실수: User.password(클래스) → user_in.password, user.password_hash (요청 값 vs DB 값 구분)
+  - hashed_password(회원가입 함수의 변수 이름)와 password_hash(모델 칸 이름) 혼동
+- 배운 것: Python의 not = C++의 !
+- 배운 것: 이메일 없음/비밀번호 틀림을 같은 메시지로 → 사용자 열거 공격 방지
+
+## 2026-12-10
+- 작업: JWT 발급(security.py), 로그인 시 토큰 반환, 공고 등록/수정/삭제에 인증 적용
+- JWT: 헤더.내용.서명 / 내용은 누구나 읽을 수 있고(인코딩), 서명으로 위조만 막음 → 비밀번호 등은 넣지 않음
+- 확인: 토큰 없음 → 401 Not authenticated / 토큰 끝 글자 변조 → 401 Invalid token / 조회(GET)는 토큰 없이 가능
+- 실수: 토큰에 넣을 id를 다시 조회하려 함 → 1번에서 찾은 user.id 사용 (user_in에는 id 없음)
+- 실수: current_user: User.id → User = Depends(get_current_user) (Depends가 없으면 검사 자체를 안 함)
+- 발견: 토큰 없이 필드 누락 요청 → 422가 아니라 401 (Depends로 붙인 인증이 본문 검사보다 먼저 실행)
+- 테스트: auth_headers fixture(가입 → 로그인 → 토큰) 추가, 토큰 없는 등록 401 테스트 추가 → 7개 통과

@@ -49,3 +49,13 @@ def client():
 
     # 4. 테스트가 끝나면 원래대로 되돌리기
     app.dependency_overrides.clear()
+
+
+@pytest.fixture
+def auth_headers(client):
+    client.post("/auth/signup", json={"email": "test@test.com", "password": "testpass"})
+    response = client.post(
+        "/auth/login", json={"email": "test@test.com", "password": "testpass"}
+    )
+    token = response.json()["access_token"]
+    return {"Authorization": f"Bearer {token}"}

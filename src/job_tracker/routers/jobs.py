@@ -6,7 +6,9 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from job_tracker.database import get_db
-from job_tracker.models import Job
+from job_tracker.models import Job, User
+from job_tracker.security import get_current_user
+
 
 router = APIRouter(prefix="/jobs", tags=["jobs"])
 
@@ -50,7 +52,11 @@ def get_job(job_id: int, db: Session = Depends(get_db)):
 
 
 @router.post("", response_model=JobResponse, status_code=201)
-def create_job(job_in: JobCreate, db: Session = Depends(get_db)):
+def create_job(
+    job_in: JobCreate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
     data = job_in.model_dump()
     job = Job(**data)
     db.add(job)
@@ -64,7 +70,12 @@ def create_job(job_in: JobCreate, db: Session = Depends(get_db)):
 
 
 @router.patch("/{job_id}", response_model=JobResponse)
-def update_job(job_id: int, job_in: JobUpdate, db: Session = Depends(get_db)):
+def update_job(
+    job_id: int,
+    job_in: JobUpdate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
     job = db.get(Job, job_id)
     if job is None:
         raise HTTPException(status_code=404, detail="Job not found")
@@ -84,7 +95,11 @@ def update_job(job_id: int, job_in: JobUpdate, db: Session = Depends(get_db)):
 
 
 @router.delete("/{job_id}", status_code=204)
-def delete_job(job_id: int, db: Session = Depends(get_db)):
+def delete_job(
+    job_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
     job = db.get(Job, job_id)
     if job is None:
         raise HTTPException(status_code=404, detail="Job not found")
