@@ -35,9 +35,14 @@ class JobResponse(BaseModel):
 
 
 @router.get("", response_model=list[JobResponse])
-def list_jobs(db: Session = Depends(get_db)):
-    return db.scalars(select(Job).order_by(Job.id)).all()
-    # 1. Job 전체를 id 순서로 조회해서 돌려주기
+def list_jobs(company: str | None = None, db: Session = Depends(get_db)):
+    # 1. 기본 조회문 만들기: select(Job).order_by(Job.id)
+    stmt = select(Job).order_by(Job.id)
+    # 2. company가 None이 아니면, 조회문에 .where(...)를 이어 붙이기
+    if company is not None:
+        stmt = stmt.where(Job.company == company)
+    # 3. 실행해서 돌려주기
+    return db.scalars(stmt).all()
 
 
 @router.get("/{job_id}", response_model=JobResponse)
