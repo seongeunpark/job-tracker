@@ -1,6 +1,6 @@
 from datetime import date
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, ConfigDict
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -35,13 +35,18 @@ class JobResponse(BaseModel):
 
 
 @router.get("", response_model=list[JobResponse])
-def list_jobs(company: str | None = None, db: Session = Depends(get_db)):
-    # 1. 기본 조회문 만들기: select(Job).order_by(Job.id)
+def list_jobs(
+    company: str | None = None,
+    skip: int = Query(0, ge=0),
+    limit: int = Query(10, ge=1, le=100),
+    db: Session = Depends(get_db),
+):
     stmt = select(Job).order_by(Job.id)
-    # 2. company가 None이 아니면, 조회문에 .where(...)를 이어 붙이기
     if company is not None:
         stmt = stmt.where(Job.company == company)
-    # 3. 실행해서 돌려주기
+    # 여기에 skip, limit 이어 붙이기
+    stmt = stmt.offset(skip)
+    stmt = stmt.limit(limit)
     return db.scalars(stmt).all()
 
 
