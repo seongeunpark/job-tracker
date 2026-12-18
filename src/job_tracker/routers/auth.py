@@ -4,9 +4,9 @@ from pydantic import BaseModel, ConfigDict, EmailStr
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from job_tracker.security import create_access_token
 from job_tracker.database import get_db
 from job_tracker.models import User
+from job_tracker.security import create_access_token
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 password_hasher = PasswordHash.recommended()

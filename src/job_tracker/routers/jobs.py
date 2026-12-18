@@ -9,7 +9,6 @@ from job_tracker.database import get_db
 from job_tracker.models import Job, User
 from job_tracker.security import get_current_user
 
-
 router = APIRouter(prefix="/jobs", tags=["jobs"])
 
 

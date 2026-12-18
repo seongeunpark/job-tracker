@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 
 from job_tracker.database import Base, engine
-from job_tracker.routers import auth, jobs, applications
+from job_tracker.routers import applications, auth, jobs
 
 Base.metadata.create_all(bind=engine)
 
