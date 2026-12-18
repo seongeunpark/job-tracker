@@ -150,3 +150,9 @@
 - 실수: main.py에 include_router만 하고 import 누락 → 라우터 연결은 import + include_router 세트
 - 문제: 401 → 토큰 만료(30분) / Swagger 새로고침 시 Authorize 초기화 → 다시 로그인
 - 정정: SQLAlchemy는 where/limit 호출 순서와 상관없이 SQL이 WHERE → LIMIT 순으로 만들어짐 (읽기 쉽게 순서대로 쓰기)
+
+## 2026-12-18
+- 작업: SECRET_KEY, DATABASE_URL을 .env로 분리 (pydantic-settings)
+- .env는 .gitignore로 제외, 대신 .env.example을 커밋해서 필요한 값 안내
+- 해결: pytest의 warning 6개 = SECRET_KEY가 너무 짧다는 경고 → secrets.token_hex(32)로 교체 후 사라짐
+- ruff: I001(import 순서)는 Organize imports로 정리, B008(Depends 기본값)은 FastAPI 방식이라 설정으로 예외 처리
