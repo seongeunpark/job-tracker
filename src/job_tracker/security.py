@@ -1,5 +1,6 @@
 from datetime import datetime, timedelta, timezone
 
+from job_tracker.config import settings
 import jwt
 from fastapi import Depends, HTTPException
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
@@ -8,7 +9,7 @@ from sqlalchemy.orm import Session
 from job_tracker.database import get_db
 from job_tracker.models import User
 
-SECRET_KEY = "dev-secret-change-me"
+SECRET_KEY = settings.secret_key
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 30
 

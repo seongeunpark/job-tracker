@@ -131,3 +131,28 @@
 - 실수: current_user: User.id → User = Depends(get_current_user) (Depends가 없으면 검사 자체를 안 함)
 - 발견: 토큰 없이 필드 누락 요청 → 422가 아니라 401 (Depends로 붙인 인증이 본문 검사보다 먼저 실행)
 - 테스트: auth_headers fixture(가입 → 로그인 → 토큰) 추가, 토큰 없는 등록 401 테스트 추가 → 7개 통과
+
+## 2026-12-15
+- 작업: GET /jobs 페이지네이션 (skip, limit 쿼리 파라미터)
+- 조회문에 where → offset → limit 순서로 이어 붙임 (먼저 거르고 나서 잘라야 함)
+- Query(ge=1, le=100)으로 범위 제한 → 벗어나면 422 (Swagger 화면에서도 미리 막음)
+- 배운 것: skip은 id 기준이 아니라 "앞에서 몇 개"를 건너뜀 → id에 구멍이 있어도 페이지는 정상
+- 배운 것: 검색 결과가 0개면 404가 아니라 200 + [] (목록이 비어 있는 것도 정상 결과)
+
+## 2026-12-17
+- 작업: Application 모델 (ERD 그대로), POST /applications, GET /applications
+- 모델: ForeignKey("users.id"), ForeignKey("jobs.id"), UniqueConstraint(user_id, job_id), applied_date는 date | None
+  - default="interested"는 Python 쪽 기본값이라 DB의 Default 칸은 비어 있음
+- 확인: 201 / 같은 공고 409 / 없는 공고 404 / GET은 내 기록만
+- 실수: UniqueConstraint("user_ id") 띄어쓰기 → 문자열 안 오타는 빨간 줄이 안 뜸
+- 실수: user_id를 app_in에서 꺼내려 함 → current_user.id (누가 = 토큰, 무엇을 = 요청 본문)
+  - user_id를 요청으로 받으면 남의 이름으로 등록할 수 있음
+- 실수: main.py에 include_router만 하고 import 누락 → 라우터 연결은 import + include_router 세트
+- 문제: 401 → 토큰 만료(30분) / Swagger 새로고침 시 Authorize 초기화 → 다시 로그인
+- 정정: SQLAlchemy는 where/limit 호출 순서와 상관없이 SQL이 WHERE → LIMIT 순으로 만들어짐 (읽기 쉽게 순서대로 쓰기)
+
+## 2026-12-18
+- 작업: SECRET_KEY, DATABASE_URL을 .env로 분리 (pydantic-settings)
+- .env는 .gitignore로 제외, 대신 .env.example을 커밋해서 필요한 값 안내
+- 해결: pytest의 warning 6개 = SECRET_KEY가 너무 짧다는 경고 → secrets.token_hex(32)로 교체 후 사라짐
+- ruff: I001(import 순서)는 Organize imports로 정리, B008(Depends 기본값)은 FastAPI 방식이라 설정으로 예외 처리

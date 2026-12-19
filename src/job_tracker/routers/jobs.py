@@ -1,6 +1,6 @@
 from datetime import date
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, ConfigDict
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -8,7 +8,6 @@ from sqlalchemy.orm import Session
 from job_tracker.database import get_db
 from job_tracker.models import Job, User
 from job_tracker.security import get_current_user
-
 
 router = APIRouter(prefix="/jobs", tags=["jobs"])
 
@@ -35,9 +34,19 @@ class JobResponse(BaseModel):
 
 
 @router.get("", response_model=list[JobResponse])
-def list_jobs(db: Session = Depends(get_db)):
-    return db.scalars(select(Job).order_by(Job.id)).all()
-    # 1. Job 전체를 id 순서로 조회해서 돌려주기
+def list_jobs(
+    company: str | None = None,
+    skip: int = Query(0, ge=0),
+    limit: int = Query(10, ge=1, le=100),
+    db: Session = Depends(get_db),
+):
+    stmt = select(Job).order_by(Job.id)
+    if company is not None:
+        stmt = stmt.where(Job.company == company)
+    # 여기에 skip, limit 이어 붙이기
+    stmt = stmt.offset(skip)
+    stmt = stmt.limit(limit)
+    return db.scalars(stmt).all()
 
 
 @router.get("/{job_id}", response_model=JobResponse)
