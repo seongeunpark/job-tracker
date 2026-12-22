@@ -156,3 +156,13 @@
 - .env는 .gitignore로 제외, 대신 .env.example을 커밋해서 필요한 값 안내
 - 해결: pytest의 warning 6개 = SECRET_KEY가 너무 짧다는 경고 → secrets.token_hex(32)로 교체 후 사라짐
 - ruff: I001(import 순서)는 Organize imports로 정리, B008(Depends 기본값)은 FastAPI 방식이라 설정으로 예외 처리
+
+## 2026-12-21 ~ 12-22
+- 작업: PATCH /applications/{id} (상태 변경), Literal로 상태값 7개만 허용 (그 외 422)
+- 본인 기록이 아니면 403: application.user_id(DB) != current_user.id(토큰)
+- 확인: 두 번째 계정(park)으로 kim의 기록 수정 → 403 Forbidden
+- 배운 것: 화면에서 안 보여도 API는 id를 바꿔 직접 호출 가능 → 서버가 매번 소유자 확인 (IDOR / BOLA)
+- 배운 것: 값의 출처 4곳 (주소, 쿼리, 토큰, 본문) + 함수 안에서 DB 조회
+  - app_in.status(보낸 새 값) vs application.status(DB의 원래 값)
+- 테스트: other_auth_headers fixture 추가, 등록 201 / 중복 409 / 타인 기록 403 → 10개 통과
+- 실수: created.json()[auth_headers] → ["id"] (응답 본문의 키로 꺼내기)
