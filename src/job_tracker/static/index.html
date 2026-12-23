@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>Job Tracker</title>
+</head>
+<body>
+  <h1>Job Tracker</h1>
+
+  <section id="auth-section">
+    <h2>로그인</h2>
+    <input id="email" type="email" placeholder="이메일">
+    <input id="password" type="password" placeholder="비밀번호">
+    <button id="login-btn">로그인</button>
+    <button id="signup-btn">회원가입</button>
+    <p id="auth-message"></p>
+  </section>
+
+ <section id="user-section" hidden>
+    <p>
+      로그인됨: <span id="user-email"></span>
+      <button id="logout-btn">로그아웃</button>
+    </p>
+
+    <h2>공고 등록</h2>
+    <input id="new-company" placeholder="회사명">
+    <input id="new-position" placeholder="포지션">
+    <input id="new-deadline" type="date">
+    <button id="create-job-btn">등록</button>
+    <p id="job-message"></p>
+    <h2>관심 공고</h2>
+    <ul id="interest-list"></ul>
+
+    <h2>지원 현황</h2>
+    <ul id="application-list"></ul>
+  </section>
+
+  <section>
+    <h2>공고 목록</h2>
+    <input id="search" placeholder="회사명 검색">
+    <button id="search-btn">검색</button>
+    <ul id="job-list"></ul>
+  </section>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
