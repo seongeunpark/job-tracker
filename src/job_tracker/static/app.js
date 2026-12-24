@@ -88,16 +88,14 @@ function logout() {
 }
 
 function showLoggedIn() {
-  document.getElementById("auth-section").hidden = true;
-  document.getElementById("user-section").hidden = false;
+  document.body.classList.add("logged-in");
   document.getElementById("user-email").textContent = localStorage.getItem(EMAIL_KEY);
   loadJobs();
-  loadApplications();  
+  loadApplications();
 }
 
 function showLoggedOut() {
-  document.getElementById("auth-section").hidden = false;
-  document.getElementById("user-section").hidden = true;
+  document.body.classList.remove("logged-in");
   setAuthMessage("");
   loadJobs();
 }
@@ -138,6 +136,8 @@ async function addInterest(jobId) {
 
   if (res.status === 201) {
     alert("관심 공고에 추가했어요");
+    loadJobs();
+    loadApplications();
   } else if (res.status === 409) {
     alert("이미 추가한 공고예요");
   } else {
@@ -225,12 +225,41 @@ async function updateStatus(applicationId, status) {
 
 // ---------- 공고 목록 ----------
 
+// 오늘부터 마감일까지 남은 날 수
+function daysUntil(dateStr) {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const target = new Date(`${dateStr}T00:00:00`);
+  return Math.round((target - today) / 86400000);
+}
+
+function ddayLabel(days) {
+  if (days < 0) return "마감";
+  if (days === 0) return "D-Day";
+  return `D-${days}`;
+}
+
+// 로그인했으면 내 지원 기록을 가져옴 (안 했으면 빈 목록)
+async function getMyApplications() {
+  if (!localStorage.getItem(TOKEN_KEY)) return [];
+  const res = await fetch("/applications", { headers: authHeaders() });
+  if (!res.ok) return [];
+  return res.json();
+}
+
 async function loadJobs() {
   const company = document.getElementById("search").value.trim();
   const url = company ? `/jobs?company=${encodeURIComponent(company)}` : "/jobs";
 
   const res = await fetch(url);
   const jobs = await res.json();
+
+  // 공고 id → 내 지원 상태 (이미 등록한 공고 표시용)
+  const myApps = await getMyApplications();
+  const statusByJobId = {};
+  for (const app of myApps) {
+    statusByJobId[app.job_id] = app.status;
+  }
 
   const list = document.getElementById("job-list");
   list.innerHTML = "";
@@ -240,15 +269,41 @@ async function loadJobs() {
     return;
   }
 
-    for (const job of jobs) {
-    const li = document.createElement("li");
-    li.textContent = `${job.company} | ${job.position} | 마감 ${job.deadline} `;
+  const loggedIn = Boolean(localStorage.getItem(TOKEN_KEY));
 
-    if (localStorage.getItem(TOKEN_KEY)) {
-      const btn = document.createElement("button");
-      btn.textContent = "관심";
-      btn.addEventListener("click", () => addInterest(job.id));
-      li.appendChild(btn);
+  for (const job of jobs) {
+    const days = daysUntil(job.deadline);
+    const li = document.createElement("li");
+    if (days < 0) li.classList.add("closed");
+
+    const badge = document.createElement("span");
+    badge.className = days >= 0 && days <= 3 ? "dday urgent" : "dday";
+    badge.textContent = ddayLabel(days);
+
+    const info = document.createElement("div");
+    info.className = "info";
+    const title = document.createElement("strong");
+    title.textContent = job.company;
+    const meta = document.createElement("span");
+    meta.className = "meta";
+    meta.textContent = `${job.position} · ${job.deadline}`;
+    info.append(title, meta);
+
+    li.append(badge, info);
+
+    if (loggedIn) {
+      const status = statusByJobId[job.id];
+      if (status) {
+        const tag = document.createElement("span");
+        tag.className = "tag";
+        tag.textContent = status === "interested" ? "관심 등록됨" : STATUS_LABELS[status];
+        li.appendChild(tag);
+      } else if (days >= 0) {
+        const btn = document.createElement("button");
+        btn.textContent = "+ 관심";
+        btn.addEventListener("click", () => addInterest(job.id));
+        li.appendChild(btn);
+      }
     }
 
     list.appendChild(li);
