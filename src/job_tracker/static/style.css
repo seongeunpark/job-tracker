@@ -102,3 +102,22 @@ input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: 1p
 @media (max-width: 640px) {
   .topbar-inner, .layout { padding-left: 16px; padding-right: 16px; }
 }
+
+/* 공고 한 줄: D-day 배지 + 회사/정보 + 버튼 */
+.item-list .info { flex: 1 1 200px; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.item-list .meta { color: var(--muted); font-size: 14px; }
+
+.dday {
+  width: 64px; padding: 4px 0; border-radius: 6px; text-align: center;
+  background: #f3f4f6; color: #374151; font-size: 13px; font-weight: 700;
+}
+.dday.urgent { background: #ffedd5; color: #9a3412; }
+
+.tag {
+  padding: 8px 12px; border-radius: 10px;
+  background: #eaf0ff; color: #1a379c; font-size: 14px; font-weight: 500;
+}
+
+.item-list li.closed { background: #fafafb; }
+.item-list li.closed strong,
+.item-list li.closed .meta { color: #6b7280; }
