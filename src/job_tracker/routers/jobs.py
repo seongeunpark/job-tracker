@@ -40,7 +40,7 @@ def list_jobs(
     limit: int = Query(10, ge=1, le=100),
     db: Session = Depends(get_db),
 ):
-    stmt = select(Job).order_by(Job.id)
+    stmt = select(Job).order_by(Job.deadline, Job.id)
     if company is not None:
         stmt = stmt.where(Job.company.ilike(f"%{company}%"))
     # 여기에 skip, limit 이어 붙이기
