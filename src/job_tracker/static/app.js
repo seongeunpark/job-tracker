@@ -88,16 +88,14 @@ function logout() {
 }
 
 function showLoggedIn() {
-  document.getElementById("auth-section").hidden = true;
-  document.getElementById("user-section").hidden = false;
+  document.body.classList.add("logged-in");
   document.getElementById("user-email").textContent = localStorage.getItem(EMAIL_KEY);
   loadJobs();
-  loadApplications();  
+  loadApplications();
 }
 
 function showLoggedOut() {
-  document.getElementById("auth-section").hidden = false;
-  document.getElementById("user-section").hidden = true;
+  document.body.classList.remove("logged-in");
   setAuthMessage("");
   loadJobs();
 }

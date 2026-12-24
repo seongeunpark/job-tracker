@@ -2,45 +2,85 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Job Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-  <h1>Job Tracker</h1>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="logo"><span class="logo-mark" aria-hidden="true"></span>Job Tracker</div>
 
-  <section id="auth-section">
-    <h2>로그인</h2>
-    <input id="email" type="email" placeholder="이메일">
-    <input id="password" type="password" placeholder="비밀번호">
-    <button id="login-btn">로그인</button>
-    <button id="signup-btn">회원가입</button>
-    <p id="auth-message"></p>
-  </section>
+      <div class="search">
+        <label for="search" class="sr-only">회사명 검색</label>
+        <input id="search" placeholder="회사명으로 검색 (예: A사)">
+        <button id="search-btn" class="btn btn-dark">검색</button>
+      </div>
 
- <section id="user-section" hidden>
-    <p>
-      로그인됨: <span id="user-email"></span>
-      <button id="logout-btn">로그아웃</button>
-    </p>
+      <div class="user when-logged-in">
+        <span id="user-email"></span>
+        <button id="logout-btn" class="btn btn-outline">로그아웃</button>
+      </div>
+    </div>
+  </header>
 
-    <h2>공고 등록</h2>
-    <input id="new-company" placeholder="회사명">
-    <input id="new-position" placeholder="포지션">
-    <input id="new-deadline" type="date">
-    <button id="create-job-btn">등록</button>
-    <p id="job-message"></p>
-    <h2>관심 공고</h2>
-    <ul id="interest-list"></ul>
+  <main class="layout">
+    <div class="col-main">
+      <section id="auth-section" class="card when-logged-out">
+        <h2>로그인</h2>
+        <p class="muted">로그인하면 공고를 등록하고 지원 현황을 관리할 수 있어요.</p>
+        <div class="form-row">
+          <label for="email" class="sr-only">이메일</label>
+          <input id="email" type="email" placeholder="이메일">
+          <label for="password" class="sr-only">비밀번호</label>
+          <input id="password" type="password" placeholder="비밀번호">
+          <button id="login-btn" class="btn btn-primary">로그인</button>
+          <button id="signup-btn" class="btn btn-outline">회원가입</button>
+        </div>
+        <p id="auth-message" class="message"></p>
+      </section>
 
-    <h2>지원 현황</h2>
-    <ul id="application-list"></ul>
-  </section>
+      <section class="card when-logged-in">
+        <h2>공고 등록</h2>
+        <div class="form-grid">
+          <div class="field">
+            <label for="new-company">회사명</label>
+            <input id="new-company">
+          </div>
+          <div class="field">
+            <label for="new-position">포지션</label>
+            <input id="new-position">
+          </div>
+          <div class="field">
+            <label for="new-deadline">마감일</label>
+            <input id="new-deadline" type="date">
+          </div>
+        </div>
+        <div class="form-actions">
+          <p id="job-message" class="message"></p>
+          <button id="create-job-btn" class="btn btn-dark">등록</button>
+        </div>
+      </section>
 
-  <section>
-    <h2>공고 목록</h2>
-    <input id="search" placeholder="회사명 검색">
-    <button id="search-btn">검색</button>
-    <ul id="job-list"></ul>
-  </section>
+      <section class="card">
+        <h2>전체 공고</h2>
+        <ul id="job-list" class="item-list"></ul>
+      </section>
+    </div>
+
+    <aside class="col-side when-logged-in">
+      <section class="card">
+        <h2>관심 공고</h2>
+        <ul id="interest-list" class="item-list"></ul>
+      </section>
+      <section class="card">
+        <h2>지원 현황</h2>
+        <ul id="application-list" class="item-list"></ul>
+      </section>
+    </aside>
+  </main>
 
   <script src="/static/app.js"></script>
 </body>
