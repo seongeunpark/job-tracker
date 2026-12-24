@@ -42,7 +42,7 @@ def list_jobs(
 ):
     stmt = select(Job).order_by(Job.id)
     if company is not None:
-        stmt = stmt.where(Job.company == company)
+        stmt = stmt.where(Job.company.ilike(f"%{company}%"))
     # 여기에 skip, limit 이어 붙이기
     stmt = stmt.offset(skip)
     stmt = stmt.limit(limit)

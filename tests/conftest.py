@@ -59,3 +59,15 @@ def auth_headers(client):
     )
     token = response.json()["access_token"]
     return {"Authorization": f"Bearer {token}"}
+
+
+@pytest.fixture
+def other_auth_headers(client):
+    client.post(
+        "/auth/signup", json={"email": "other@test.com", "password": "otherpass"}
+    )
+    response = client.post(
+        "/auth/login", json={"email": "other@test.com", "password": "otherpass"}
+    )
+    token = response.json()["access_token"]
+    return {"Authorization": f"Bearer {token}"}

@@ -156,3 +156,23 @@
 - .env는 .gitignore로 제외, 대신 .env.example을 커밋해서 필요한 값 안내
 - 해결: pytest의 warning 6개 = SECRET_KEY가 너무 짧다는 경고 → secrets.token_hex(32)로 교체 후 사라짐
 - ruff: I001(import 순서)는 Organize imports로 정리, B008(Depends 기본값)은 FastAPI 방식이라 설정으로 예외 처리
+
+## 2026-12-21 ~ 12-22
+- 작업: PATCH /applications/{id} (상태 변경), Literal로 상태값 7개만 허용 (그 외 422)
+- 본인 기록이 아니면 403: application.user_id(DB) != current_user.id(토큰)
+- 확인: 두 번째 계정(park)으로 kim의 기록 수정 → 403 Forbidden
+- 배운 것: 화면에서 안 보여도 API는 id를 바꿔 직접 호출 가능 → 서버가 매번 소유자 확인 (IDOR / BOLA)
+- 배운 것: 값의 출처 4곳 (주소, 쿼리, 토큰, 본문) + 함수 안에서 DB 조회
+  - app_in.status(보낸 새 값) vs application.status(DB의 원래 값)
+- 테스트: other_auth_headers fixture 추가, 등록 201 / 중복 409 / 타인 기록 403 → 10개 통과
+- 실수: created.json()[auth_headers] → ["id"] (응답 본문의 키로 꺼내기)
+
+## 2026-12-23
+- 작업: 웹 화면 추가 (static/index.html, app.js, FastAPI가 / 에서 제공)
+  - 로그인/회원가입, 공고 목록·검색·등록, 관심 등록, 관심 공고/지원 현황 분리, 상태 변경
+- AI 활용: 백엔드(API, DB, 인증, 테스트)는 직접 구현. 확인용 웹 화면(HTML/JS)은 AI가 작성한 코드를 기반으로,
+  각 함수가 어떤 API를 어떤 값으로 호출하는지 이해하고 수정하며 적용
+- 토큰은 localStorage에 저장, 요청마다 Authorization 헤더로 전송 / 401이면 자동 로그아웃
+- 배운 것: 서버는 로그인 상태를 기억하지 않음 → "로그인 = 유효한 토큰을 가진 상태", 로그아웃 = 토큰 삭제
+- 배운 것: localStorage 토큰은 XSS에 읽힐 수 있음 → 화면에 값을 넣을 때 textContent 사용
+- 직접 써보며 개선: 관심 공고와 지원 현황을 분리해서 표시
