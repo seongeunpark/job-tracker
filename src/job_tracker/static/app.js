@@ -145,6 +145,24 @@ async function addInterest(jobId) {
   }
 }
 
+async function removeInterest(applicationId) {
+  if (!confirm("관심 공고에서 삭제할까요?")) return;
+
+  const res = await fetch(`/applications/${applicationId}`, {
+    method: "DELETE",
+    headers: authHeaders(),
+  });
+
+  if (handleUnauthorized(res)) return;
+
+  if (res.status === 204) {
+    loadJobs();
+    loadApplications();
+  } else {
+    alert("삭제하지 못했어요");
+  }
+}
+
 async function loadApplications() {
   const res = await fetch("/applications", { headers: authHeaders() });
   if (handleUnauthorized(res)) return;
@@ -256,9 +274,9 @@ async function loadJobs() {
 
   // 공고 id → 내 지원 상태 (이미 등록한 공고 표시용)
   const myApps = await getMyApplications();
-  const statusByJobId = {};
+  const appByJobId = {};
   for (const app of myApps) {
-    statusByJobId[app.job_id] = app.status;
+    appByJobId[app.job_id] = app;
   }
 
   const list = document.getElementById("job-list");
@@ -292,11 +310,20 @@ async function loadJobs() {
     li.append(badge, info);
 
     if (loggedIn) {
-      const status = statusByJobId[job.id];
-      if (status) {
+      const myApp = appByJobId[job.id];
+      if (myApp && myApp.status === "interested") {
+        // 관심 등록된 공고: 누르면 관심 해제
+        const tagBtn = document.createElement("button");
+        tagBtn.className = "tag tag-btn";
+        tagBtn.textContent = "관심 등록됨";
+        tagBtn.title = "눌러서 관심 해제";
+        tagBtn.addEventListener("click", () => removeInterest(myApp.id));
+        li.appendChild(tagBtn);
+      } else if (myApp) {
+        // 지원 이후 단계는 표시만
         const tag = document.createElement("span");
         tag.className = "tag";
-        tag.textContent = status === "interested" ? "관심 등록됨" : STATUS_LABELS[status];
+        tag.textContent = STATUS_LABELS[myApp.status];
         li.appendChild(tag);
       } else if (days >= 0) {
         const btn = document.createElement("button");
