@@ -104,3 +104,21 @@ def update_application(
     db.commit()
     db.refresh(application)
     return application
+
+
+@router.delete("/{application_id}", status_code=204)
+def delete_application(
+    application_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    # 지원 기록 조회, 없으면 404
+    application = db.get(Application, application_id)
+    if application is None:
+        raise HTTPException(status_code=404, detail="Application not found")
+    # 본인의 지원 기록이 아니면 403
+    if application.user_id != current_user.id:
+        raise HTTPException(status_code=403, detail="Not your application")
+    # 지원 기록 삭제
+    db.delete(application)
+    db.commit()
