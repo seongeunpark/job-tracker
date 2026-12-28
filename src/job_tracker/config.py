@@ -6,6 +6,7 @@ class Settings(BaseSettings):
 
     secret_key: str
     database_url: str
+    anthropic_api_key: str
 
 
 settings = Settings()
