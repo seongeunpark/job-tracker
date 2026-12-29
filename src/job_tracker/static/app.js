@@ -157,8 +157,8 @@ async function analyzeJob() {
     }
 
     const data = await res.json();
-    document.getElementById("new-company").value = data.company;
-    document.getElementById("new-position").value = data.position;
+    document.getElementById("new-company").value = data.company ?? "";
+    document.getElementById("new-position").value = data.position ?? "";
     document.getElementById("new-deadline").value = data.deadline ?? "";
 
     if (data.skills.length > 0) {

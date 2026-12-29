@@ -1,20 +1,16 @@
+import json
 from datetime import date
 
+from anthropic import APIError
 from fastapi import APIRouter, Depends, HTTPException, Query
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from job_tracker.ai_client import analyze_job_text
 from job_tracker.database import get_db
 from job_tracker.models import Job, User
 from job_tracker.security import get_current_user
-
-import json
-
-from anthropic import APIError
-from pydantic import ValidationError
-
-from job_tracker.ai_client import analyze_job_text
 
 router = APIRouter(prefix="/jobs", tags=["jobs"])
 
@@ -41,12 +37,12 @@ class JobResponse(BaseModel):
 
 
 class JobAnalyzeRequest(BaseModel):
-    text: str = Field(min_length=10, max_length=5000)
+    text: str = Field(min_length=10, max_length=20000)
 
 
 class JobAnalysis(BaseModel):
-    company: str
-    position: str
+    company: str | None = None
+    position: str | None = None
     deadline: date | None = None
     skills: list[str] = []
 
