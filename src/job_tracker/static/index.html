@@ -41,7 +41,16 @@
         </div>
         <p id="auth-message" class="message"></p>
       </section>
-
+      <section class="card when-logged-in">
+        <h2>AI로 공고 추가</h2>
+        <p class="hint">채용공고 본문을 붙여넣으면 회사명, 포지션, 마감일을 채워드려요.</p>
+        <textarea id="ai-text" rows="6" placeholder="채용공고 내용을 붙여넣으세요"></textarea>
+        <div class="ai-actions">
+           <button id="analyze-btn" class="btn">분석하기</button>
+           <span id="ai-message" class="message"></span>
+        </div>
+      <p id="ai-skills" class="skills"></p>
+      </section>
       <section class="card when-logged-in">
         <h2>공고 등록</h2>
         <div class="form-grid">

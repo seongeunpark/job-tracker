@@ -125,6 +125,53 @@ async function createJob() {
   }
 }
 
+// 채용공고 본문을 AI로 분석해서 공고 등록 칸을 채움
+async function analyzeJob() {
+  const text = document.getElementById("ai-text").value.trim();
+  const message = document.getElementById("ai-message");
+  const skills = document.getElementById("ai-skills");
+  const btn = document.getElementById("analyze-btn");
+
+  skills.textContent = "";
+  if (text.length < 10) {
+    message.textContent = "공고 내용을 10자 이상 붙여넣어 주세요";
+    return;
+  }
+
+  // 분석 중 중복 요청 방지
+  btn.disabled = true;
+  message.textContent = "분석 중...";
+
+  try {
+    const res = await fetch("/jobs/analyze", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...authHeaders() },
+      body: JSON.stringify({ text }),
+    });
+
+    if (handleUnauthorized(res)) return;
+
+    if (!res.ok) {
+      message.textContent = "분석하지 못했어요. 다시 시도해 주세요";
+      return;
+    }
+
+    const data = await res.json();
+    document.getElementById("new-company").value = data.company;
+    document.getElementById("new-position").value = data.position;
+    document.getElementById("new-deadline").value = data.deadline ?? "";
+
+    if (data.skills.length > 0) {
+      skills.textContent = `기술 스택: ${data.skills.join(", ")}`;
+    }
+    message.textContent = data.deadline
+      ? "아래 내용을 확인하고 등록하세요"
+      : "마감일을 찾지 못했어요. 직접 입력해 주세요";
+  } finally {
+    btn.disabled = false;
+  }
+}
+
 async function addInterest(jobId) {
   const res = await fetch("/applications", {
     method: "POST",
@@ -344,6 +391,8 @@ document.getElementById("signup-btn").addEventListener("click", signup);
 document.getElementById("logout-btn").addEventListener("click", logout);
 document.getElementById("search-btn").addEventListener("click", loadJobs);
 document.getElementById("create-job-btn").addEventListener("click", createJob);
+
+document.getElementById("analyze-btn").addEventListener("click", analyzeJob);
 
 if (localStorage.getItem(TOKEN_KEY)) {
   showLoggedIn();
