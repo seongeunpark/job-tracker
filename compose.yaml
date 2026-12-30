@@ -9,6 +9,26 @@ services:
       - "5432:5432"
     volumes:
       - db_data:/var/lib/postgresql/data
+    # DB가 접속을 받을 준비가 됐는지 확인
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U jobtracker"]
+      interval: 2s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    # SECRET_KEY, ANTHROPIC_API_KEY는 맥북의 .env에서 읽어옴
+    env_file:
+      - .env
+    environment:
+      # 컨테이너 안에서는 localhost가 아니라 서비스 이름(db)으로 DB에 접속
+      DATABASE_URL: postgresql+psycopg://jobtracker:jobtracker@db:5432/jobtracker
+    depends_on:
+      db:
+        condition: service_healthy
 
 volumes:
   db_data:
