@@ -16,8 +16,8 @@ router = APIRouter(prefix="/jobs", tags=["jobs"])
 
 
 class JobCreate(BaseModel):
-    company: str
-    position: str
+    company: str = Field(max_length=100)
+    position: str = Field(max_length=100)
     deadline: date
 
 
