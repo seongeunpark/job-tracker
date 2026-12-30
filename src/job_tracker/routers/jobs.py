@@ -1,10 +1,13 @@
+import json
 from datetime import date
 
+from anthropic import APIError
 from fastapi import APIRouter, Depends, HTTPException, Query
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from job_tracker.ai_client import analyze_job_text
 from job_tracker.database import get_db
 from job_tracker.models import Job, User
 from job_tracker.security import get_current_user
@@ -31,6 +34,31 @@ class JobResponse(BaseModel):
     company: str
     position: str
     deadline: date
+
+
+class JobAnalyzeRequest(BaseModel):
+    text: str = Field(min_length=10, max_length=20000)
+
+
+class JobAnalysis(BaseModel):
+    company: str | None = None
+    position: str | None = None
+    deadline: date | None = None
+    skills: list[str] = []
+
+
+@router.post("/analyze", response_model=JobAnalysis)
+def analyze_job(
+    job_in: JobAnalyzeRequest,
+    current_user: User = Depends(get_current_user),
+):
+    try:
+        data = analyze_job_text(job_in.text)
+        return JobAnalysis.model_validate(data)
+    except (APIError, json.JSONDecodeError, ValidationError) as e:
+        raise HTTPException(
+            status_code=502, detail="Could not analyze job posting"
+        ) from e
 
 
 @router.get("", response_model=list[JobResponse])

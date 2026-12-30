@@ -125,3 +125,14 @@ input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: 1p
 /* 관심 등록됨: 누를 수 있는 태그 */
 .tag-btn { border: none; cursor: pointer; font-family: inherit; }
 .tag-btn:hover { background: #fde2e2; color: #b42318; }
+
+/* AI로 공고 추가 */
+.hint { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
+#ai-text {
+  width: 100%; box-sizing: border-box; padding: 12px;
+  border: 1px solid #d0d5dd; border-radius: 10px;
+  font: inherit; resize: vertical;
+}
+.ai-actions { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+.skills { margin: 8px 0 0; color: var(--accent); font-size: 14px; font-weight: 500; }
+button:disabled { opacity: 0.5; cursor: wait; }
