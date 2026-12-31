@@ -209,11 +209,27 @@ async function removeInterest(applicationId) {
     alert("삭제하지 못했어요");
   }
 }
+// 요약 카드의 칸 id → 그 칸에 셀 상태들
+const SUMMARY_GROUPS = {
+  "sum-interest": ["interested", "planned"],
+  "sum-applied": ["applied"],
+  "sum-progress": ["document", "interview"],
+  "sum-result": ["accepted", "rejected"],
+};
+
+// 지원 기록을 상태 묶음별로 세어 요약 카드에 표시
+function renderSummary(apps) {
+  for (const [id, statuses] of Object.entries(SUMMARY_GROUPS)) {
+    const count = apps.filter((app) => statuses.includes(app.status)).length;
+    document.getElementById(id).textContent = count;
+  }
+}
 
 async function loadApplications() {
   const res = await fetch("/applications", { headers: authHeaders() });
   if (handleUnauthorized(res)) return;
   const applications = await res.json();
+  renderSummary(applications);
 
   // 회사명을 보여주기 위해 공고 목록도 가져와서 id로 찾을 수 있게 만듦
   const jobsRes = await fetch("/jobs?limit=100");
@@ -228,10 +244,7 @@ async function loadApplications() {
   interestList.innerHTML = "";
   applicationList.innerHTML = "";
 
-  if (applications.length === 0) {
-    list.innerHTML = "<li>관심 등록한 공고가 없습니다</li>";
-    return;
-  }
+ 
 
   for (const app of applications) {
     const job = jobsById[app.job_id];
@@ -254,7 +267,7 @@ async function loadApplications() {
     select.addEventListener("change", () => updateStatus(app.id, select.value));
 
     li.appendChild(select);
-        if (app.status === "interested") {
+    if (app.status === "interested" || app.status === "planned") {
       interestList.appendChild(li);
     } else {
       applicationList.appendChild(li);
